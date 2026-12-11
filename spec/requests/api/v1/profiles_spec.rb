@@ -131,6 +131,38 @@ RSpec.describe 'Profile API' do
       expect(ActivityPub::UpdateDistributionWorker)
         .to have_enqueued_sidekiq_job(user.account_id)
     end
+
+    describe 'with custom account CSS' do
+      let(:params) do
+        {
+          account_css: <<~CSS,
+            @import url(swear_words.css);
+            a { text-decoration: none; }
+
+            a:hover {
+            left: expression(alert('xss!'));
+            text-decoration: underline;
+            }
+          CSS
+        }
+      end
+
+      it 'hopefully removes malicious CSS' do
+        subject
+
+        expect(response)
+          .to have_http_status(200)
+        expect(user.account.reload.account_css).to eq <<~CSS
+
+          a { text-decoration: none; }
+
+          a:hover {
+
+          text-decoration: underline;
+          }
+        CSS
+      end
+    end
   end
 
   describe 'DELETE /api/v1/profile/avatar' do
