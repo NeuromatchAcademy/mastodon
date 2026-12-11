@@ -24,25 +24,20 @@ RSpec.describe 'Sticky posts', :inline_jobs, :js, :streaming do
 
     visit '/public/local'
 
-    expect(page).to have_css('.status', text: 'Hello from Alice')
-
-    within(first('.status')) do
-      # rubocop:disable Capybara/SpecificActions
-      find('button[title="More"]').click
+    within(first('article[data-id]')) do
+      click_on frontend_translations('status.more')
     end
+    click_on 'Make this post globally sticky'
 
-    within('.dropdown-menu') do
-      expect(page).to have_text('Make this post globally sticky')
-      click_on 'Make this post globally sticky'
-    end
+    expect(page).to have_css('article.status--sticky', text: 'Hello from Alice')
 
-    within(first('.status')) do
-      find('button[title="More"]').click
-    end
+    # wait for the menu to auto-close
+    expect(page).to have_no_css('[role="menu"]')
 
-    within('.dropdown-menu') do
-      expect(page).to have_text('Unsticky this post')
+    within(first('article[data-id]')) do
+      click_on frontend_translations('status.more')
     end
+    expect(page).to have_button('Unsticky this post')
 
     expect(Sticky.exists?(status_id: target_status.id)).to be true
   end
@@ -54,23 +49,22 @@ RSpec.describe 'Sticky posts', :inline_jobs, :js, :streaming do
 
     visit '/public/local'
 
-    within(first('.status')) do
-      find('button[title="More"]').click
-    end
+    expect(page).to have_css('article.status--sticky', text: 'Hello from Alice')
 
-    within('.dropdown-menu') do
-      click_on 'Unsticky this post'
+    within(first('article[data-id]')) do
+      click_on frontend_translations('status.more')
     end
+    click_on 'Unsticky this post'
 
-    # Reopen and confirm we're back to "Make sticky"
-    within(first('.status')) do
-      find('button[title="More"]').click
-      # rubocop:enable Capybara/SpecificActions
-    end
+    expect(page).to have_no_css('article.status--sticky')
 
-    within('.dropdown-menu') do
-      expect(page).to have_text('Make this post globally sticky')
+    # wait for the menu to auto-close
+    expect(page).to have_no_css('[role="menu"]')
+
+    within(first('article[data-id]')) do
+      click_on frontend_translations('status.more')
     end
+    expect(page).to have_button('Make this post globally sticky')
 
     expect(Sticky.exists?(status_id: target_status.id)).to be false
   end
