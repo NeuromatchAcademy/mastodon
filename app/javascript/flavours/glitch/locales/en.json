@@ -90,5 +90,7 @@
   "settings.side_arm_reply_mode.restrict": "Restrict privacy setting to that of the toot being replied to",
   "settings.swipe_to_change_columns": "Allow swiping to change columns (Mobile only)",
   "settings.tag_misleading_links": "Tag misleading links",
-  "settings.tag_misleading_links.hint": "Add a visual indication with the link target host to every link not mentioning it explicitly"
+  "settings.tag_misleading_links.hint": "Add a visual indication with the link target host to every link not mentioning it explicitly",
+  "status.sticky.make_sticky": "Make this post globally sticky",
+  "status.sticky.unsticky": "Unsticky this post"
 }

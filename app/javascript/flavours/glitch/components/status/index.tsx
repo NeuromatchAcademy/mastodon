@@ -193,6 +193,7 @@ export const Status: React.FC<StatusProps> = ({
           isQuotedPost && classes.isQuote,
           shouldHighlightOnMount && classes.isHighlighted,
           status.visibility === 'direct' && classes.isMessage,
+          status.sticky && 'status--sticky',
           !muted && 'focusable',
         )}
         tabIndex={unfocusable ? undefined : -1}

@@ -22,7 +22,10 @@ import type { StatusInteractionIntent } from '@/flavours/glitch/actions/interact
 import { statusInteraction } from '@/flavours/glitch/actions/interactions_typed';
 import { openModal } from '@/flavours/glitch/actions/modal';
 import { initMuteModal } from '@/flavours/glitch/actions/mutes';
-import { toggleStatusSpoilers } from '@/flavours/glitch/actions/statuses';
+import {
+  toggleStatusSpoilers,
+  toggleSticky,
+} from '@/flavours/glitch/actions/statuses';
 import { useRelationship } from '@/flavours/glitch/hooks/useRelationship';
 import {
   useExpandedStatus,
@@ -634,6 +637,14 @@ const menuMessages = defineMessages({
     id: 'status.quote_policy_change',
     defaultMessage: 'Change who can quote',
   },
+  sticky: {
+    id: 'status.sticky.make_sticky',
+    defaultMessage: 'Make this post globally sticky',
+  },
+  unsticky: {
+    id: 'status.sticky.unsticky',
+    defaultMessage: 'Unsticky this post',
+  },
 });
 
 export function useStatusMenuActions({
@@ -736,6 +747,8 @@ function getMenuItems({
   const statusUrl = status.url ?? status.uri;
   const { isPublic, isLocal, isLoggedIn, isMine } = conditions;
   const isBoost = !!reblogStatus;
+  const canManageUsers =
+    (permissions & PERMISSION_MANAGE_USERS) === PERMISSION_MANAGE_USERS;
 
   if (contextType !== 'detailed') {
     menu.push({
@@ -799,6 +812,18 @@ function getMenuItems({
         status.pinned ? menuMessages.unpin : menuMessages.pin,
       ),
       action: onStatusInteraction('pin'),
+    });
+    menu.push(null);
+  }
+
+  if (isLocal && canManageUsers) {
+    menu.push({
+      text: intl.formatMessage(
+        status.sticky ? menuMessages.unsticky : menuMessages.sticky,
+      ),
+      action: () => {
+        dispatch(toggleSticky(statusId));
+      },
     });
     menu.push(null);
   }
@@ -991,8 +1016,6 @@ function getMenuItems({
     });
   }
 
-  const canManageUsers =
-    (permissions & PERMISSION_MANAGE_USERS) === PERMISSION_MANAGE_USERS;
   const canManageFederation =
     (permissions & PERMISSION_MANAGE_FEDERATION) ===
       PERMISSION_MANAGE_FEDERATION && !isLocal;

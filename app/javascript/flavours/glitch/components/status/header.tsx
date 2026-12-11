@@ -35,6 +35,7 @@ interface StatusHeaderProps {
     | 'visibility'
     | 'mentions'
     | 'local_only'
+    | 'sticky'
   >;
   className?: string;
   featured?: boolean;
@@ -90,6 +91,8 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
           }
         />
       )}
+
+      {status.sticky && <span className='sticky-token'>STICKY</span>}
     </header>
   );
 };

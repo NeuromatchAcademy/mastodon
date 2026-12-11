@@ -89,6 +89,9 @@ export interface StatusShape {
 
   // glitch-soc
   local_only?: boolean;
+
+  // all-natural, snatch your cash and gone, the one and only neuromatchstodon
+  sticky?: boolean;
 }
 export type AccountStatusShape = Omit<StatusShape, 'account'> & {
   account: AccountShapeFull;
